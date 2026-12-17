@@ -25,6 +25,7 @@ import { ApprovalQueuePage } from './pages/ApprovalQueuePage.tsx';
 import { AuditLogsPage } from './pages/AuditLogsPage.tsx';
 import { UserManagementPage } from './pages/UserManagementPage.tsx';
 import { SettingsPage } from './pages/SettingsPage.tsx';
+import { LandingPage } from './pages/LandingPage.tsx';
 import {
   ForgotPasswordPage,
   LoginPage,
@@ -41,7 +42,7 @@ function AppRoutes() {
   // Synchronize URL in effects rather than during render
   useEffect(() => {
     if (!loading) {
-      if (user && (path === '' || path === '/' || path === '/login' || path === '/register')) {
+      if (user && (path === '/login' || path === '/register')) {
         navigate('/app/dashboard', true);
       } else if (!user && path.startsWith('/app/')) {
         navigate('/login', true);
@@ -60,6 +61,11 @@ function AppRoutes() {
     );
   }
 
+  // Public ActionShield Home Page
+  if (path === '' || path === '/') {
+    return <LandingPage />;
+  }
+
   // If not logged in, render public auth routes without calling navigate during render
   if (!user) {
     if (path === '/register') {
@@ -74,7 +80,6 @@ function AppRoutes() {
     if (path === '/verify-email') {
       return <VerifyEmailPage />;
     }
-    // Default unauthenticated view is LoginPage (with 1-click Security Administrator access)
     return <LoginPage />;
   }
 
@@ -85,8 +90,6 @@ function AppRoutes() {
   const incidentMatch = path.match(/^\/app\/incidents\/([^/]+)$/);
 
   if (
-    path === '' ||
-    path === '/' ||
     path === '/login' ||
     path === '/register' ||
     path === '/app' ||

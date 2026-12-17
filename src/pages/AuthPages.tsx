@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Activity, ArrowLeft, CheckCircle2, KeyRound, Mail, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, KeyRound, Mail, Shield, ShieldAlert } from 'lucide-react';
 import { Link, useRouter } from '../components/Router.tsx';
 import { ErrorBanner } from '../components/UiPrimitives.tsx';
 import { useAuth } from '../hooks/useAuth.tsx';
@@ -21,10 +21,10 @@ function AuthShell({
       <div className="mx-auto w-full max-w-md">
         <div className="mb-6 flex items-center justify-between">
           <Link to="/" className="inline-flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-zinc-100">
-            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-slate-900 text-white dark:bg-sky-500 dark:text-zinc-950">
-              <Activity className="h-4 w-4" />
+            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-red-600 text-white">
+              <Shield className="h-4 w-4 fill-current" />
             </div>
-            RELIANT AI
+            ActionShield
           </Link>
           <Link
             to="/"
@@ -106,8 +106,7 @@ export function LoginPage() {
       await login('admin@actionshield.internal', 'Admin@ActionShield2026!');
       navigate('/app/dashboard');
     } catch {
-      // In offline / preview fallback, navigate straight to workspace
-      navigate('/app/dashboard');
+      setError('Demo administrator credentials are not registered in PostgreSQL yet. Use "Create an organization workspace" below to enter immediately.');
     } finally {
       setSubmitting(false);
     }
@@ -252,7 +251,7 @@ export function RegisterPage() {
 
   return (
     <AuthShell
-      title="Create your Reliant AI workspace"
+      title="Create your ActionShield workspace"
       subtitle="Creates your user account, an isolated organization, and a dedicated Hindsight memory bank ID."
     >
       {error && (
