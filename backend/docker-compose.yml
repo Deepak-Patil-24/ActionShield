@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: actionshield-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: actionshield
+      POSTGRES_PASSWORD: ActionShieldSecurePass2026!
+      POSTGRES_DB: actionshield_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U actionshield -d actionshield_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: actionshield-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://actionshield:ActionShieldSecurePass2026!@postgres:5432/actionshield_db
+      - ALEMBIC_DATABASE_URL=postgresql://actionshield:ActionShieldSecurePass2026!@postgres:5432/actionshield_db
+      - JWT_SECRET=production_actionshield_secure_key_7894561230abcdef
+      - ENVIRONMENT=production
+      - INITIAL_ADMIN_EMAIL=admin@actionshield.internal
+      - INITIAL_ADMIN_PASSWORD=Admin@ActionShield2026!
+    command: >
+      sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+volumes:
+  postgres_data:
